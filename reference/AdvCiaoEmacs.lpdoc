@@ -13,10 +13,10 @@ The current packages are:
 
 To install any of these packages, use the @apl{emacs} built-in package
 manager (@em{package.el}). Be sure the package list is refreshed
-(@key{ESC} @key{^X} package-refresh-contents @key{↵}) and then type:
+(@key{ESC} @key{^X} package-refresh-contents @key{RET}) and then type:
 
 @begin{itemize}
 
-@item @key{ESC} @key{^X} package-install-file @key{↵} @em{*PACKAGE PATH*} @key{↵}
+@item @key{ESC} @key{^X} package-install-file @key{RET} @em{*PACKAGE PATH*} @key{RET}
 
 @end{itemize}

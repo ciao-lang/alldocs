@@ -433,7 +433,6 @@ doc_mainopts := _ :- fail. % Allow patches in main changelog (those are the rele
 %       indices (due to internal, maybe arbitrary, limitations) --JF.
 doc_compopts := no_isoline|no_engmods|propmods|no_changelog|no_propuses|no_bugs.
 
-% lpdoc's default indices, plus the flag index
 index := concept | lib | pred | prop | regtype | decl | author | flag | global.
 
 bibfile := ~ciao_bibfile.

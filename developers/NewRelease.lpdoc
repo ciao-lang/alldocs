@@ -1,39 +1,98 @@
-Depending on the number changes, it may be necessary to raise the
-version number (see `GlobalVersion`, `GlobalPath`, `version/1` at
-`Manifest.pl`, etc.).
+# Version numbers
 
-Given an odd minor number version of the system (e.g., development
-`v1.1`), the release plan consists on selecting some new features,
-test and fix the system as required, compose a changelog, increment
-the version to an even number (e.g., stable `v1.2`), save this
-point in the source history, and increment again the version number to
-an odd number (e.g., development `v1.3`).
+Ciao follows [Semantic Versioning](https://semver.org), as
+`library(version_strings)` implements it. For a version
+`Major.Minor.Patch`:
 
-This is detailed as follows:
+ - `Major` (e.g., `2.0.0`): existing programs may need changes
+   (incompatible changes in the language or the core libraries).
+
+ - `Minor` (e.g., `1.26.0`): new features; existing programs still
+   work, but may need recompiling (e.g., changes in `.po`/`.itf`
+   files, the engine, or the foreign interface). Deprecations are
+   announced in a minor version.
+
+ - `Patch` (e.g., `1.26.1`): fixes only; no recompilation needed.
+
+The version of the system is in `core/Manifest/GlobalVersion`
+(`Major.Minor`), `core/Manifest/GlobalPatch` (`Patch`), and the
+`version/1` of each bundle `Manifest.pl` that has the same version as
+`core`.
+
+# Release tags
+
+Releases are git tags of the source repository, from which the tags
+of the public repositories are obtained (see `ciao publish`):
+
+ - `vX.Y.Z-rc.N` (`N` = 1, 2, ...): a release candidate, for
+   testing. The suffix is only in the tag: during the release
+   candidate phase the manifests already say `X.Y.Z`, so the files
+   built for a release candidate do not depend on `N`.
+
+ - `vX.Y.Z`: the final release, on exactly the commit of the last
+   release candidate. The release files of that release candidate are
+   reused (they are not built again).
+
+Use a dot in `rc.N`, so that `rc.10` follows `rc.9` (versions are
+compared by parts).
+
+Tags are never moved once they are public. To fix a problem:
+
+ - CI infrastructure failure: rerun the failed jobs.
+
+ - CI environment problem (e.g., the build scripts need a fix): fix
+   the CI workflow on `master` and rebuild the release files of the
+   existing tag with it (the workflow can be run by hand for a tag).
+
+ - Problem in the sources: a new release candidate, or a new patch
+   version.
+
+The only exception is a tag pushed moments ago to the wrong commit,
+before any release file exists: delete it and tag again.
+
+# Release channels
+
+`ciao-boot.sh` installs one of these channels:
+
+ - `stable`: the newest final release.
+ - `beta`: the newest release candidate (or the newest final release,
+   if more recent).
+ - `latest`: `master`.
+
+The channels point to tags, and they are moved by an ordinary commit
+once the release files exist (`beta` with a release candidate,
+`stable` with a final release). The installer that users download
+is the one on the public `master`, so the channel pointers inside an
+already tagged tree do not matter.
+
+# Release plan
 
  - Identify the new features and important changes for the new release
    (the changelog). This usually means going through the Git log and
    grouping all the changes in a way similar to what appears in
-   `core/doc/CHANGELOG.pl` for previous versions.
+   `CHANGELOG.md` for previous versions.
+
+ - Set the version number of the release (see above) and add the
+   changelog to `CHANGELOG.md`. Commit and push the changes.
+
+ - Publish the sources to the staging repositories and tag the first
+   release candidate (omit `COMMIT_ID` to use `HEAD`):
+   ```sh
+   git tag -a vX.Y.Z-rc.1 COMMIT_ID -m 'Version X.Y.Z-rc.1'
+   git push origin vX.Y.Z-rc.1
+   ```
+   then publish the tag (see `ciao publish`); this builds its release
+   files. Move the `beta` channel to it.
 
  - Iterate through: test existing, new, and improved features; check
    that installation from source (both local and global installs, in
    all supported platforms) work; check that distributions work; fix
-   bugs if needed, or postpone/drop new features.
+   bugs if needed (and tag a new release candidate), or postpone/drop
+   new features.
 
- - When in a satisfactory state, add an updated changelog to
-   `core/doc/CHANGELOG.pl` and increment the version number. Commit
-   and push the changes.
-
- - Tag the commit (omit COMMIT_ID to use HEAD):
-   ```sh
-   git tag -a vMajor.Minor.Patch COMMIT_ID -m 'Version jumped to Major.Minor.Patch'
-   git push origin vMajor.Minor.Patch
-   ```
+ - When the last release candidate is in a satisfactory state, tag its
+   commit as the final release `vX.Y.Z` and publish the tag. Move the
+   `stable` (and `beta`) channels to it.
 
  - Make sure that distributions are up-to-date, update the website,
    brochure, and announce the release to `ciao-users` mailing list.
-
- - Increment the version number again to an odd number for the new
-   development version.
-

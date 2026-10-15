@@ -1,36 +1,50 @@
 # Version numbers
 
-Ciao follows [Semantic Versioning](https://semver.org), as
-`library(version_strings)` implements it. For a version
-`Major.Minor.Patch`:
+A version is `Major.Minor.Patch`, ordered as in
+`library(version_strings)` (based on [Semantic
+Versioning](https://semver.org)). For a programming language, the
+numbers say whether users must change or recompile their programs:
 
  - `Major` (e.g., `2.0.0`): existing programs may need changes
    (incompatible changes in the language or the core libraries).
 
- - `Minor` (e.g., `1.26.0`): new features; existing programs still
-   work, but may need recompiling (e.g., changes in `.po`/`.itf`
-   files, the engine, or the foreign interface). Deprecations are
-   announced in a minor version.
+ - `Minor` (e.g., `1.27.0`, every few months): programs still work,
+   but may need recompiling (e.g., changes in `.po`/`.itf` files, the
+   engine, or the foreign interface). Deprecations are announced in a
+   minor version.
 
- - `Patch` (e.g., `1.26.1`): fixes only; no recompilation needed.
+ - `Patch` (e.g., `1.26.3`, at any time): a named state of `master`
+   that needs no recompilation and breaks nothing: fixes and
+   compatible additions (e.g., new library predicates or tool
+   options).
+
+The number of a release is chosen when it is prepared, from what
+changed since the previous release: anything that needs recompiling
+makes it a minor version (even before its planned date), anything
+incompatible a major one.
 
 The version of the system is the `version/1` fact of
 `core/Manifest/Manifest.pl`, repeated in each bundle `Manifest.pl`
-that has the same version as `core`.
+that has the same version as `core`. Between releases it keeps the
+number of the last release (builds from `master` carry the commit in
+their version string).
 
 # Release tags
 
-Releases are git tags of the source repository, from which the tags
-of the public repositories are obtained (see `ciao publish`):
+A release is a tag `vX.Y.Z` of a commit of `master` (there are no
+maintenance branches: a fix for an old release is part of the next
+one). Release tags are made in the source repository, and the tags of
+the public repositories are obtained from them (see `ciao publish`).
 
- - `vX.Y.Z-rc.N` (`N` = 1, 2, ...): a release candidate, for
-   testing. The suffix is only in the tag: during the release
-   candidate phase the manifests already say `X.Y.Z`, so the files
-   built for a release candidate do not depend on `N`.
+ - `vX.Y.Z-rc.N` (`N` = 1, 2, ...), optional: a release candidate,
+   to try the build of the release files (and fix quick problems in
+   the build or packaging) before the final tag. The suffix is only
+   in the tag: the manifests already say `X.Y.Z`, so the files built
+   for a release candidate do not depend on `N`.
 
- - `vX.Y.Z`: the final release, on exactly the commit of the last
-   release candidate. The release files of that release candidate are
-   reused (they are not built again).
+ - `vX.Y.Z`: the release. When there is a release candidate, on
+   exactly the commit of the last one: its release files are reused
+   (they are not built again). Otherwise the files are built for it.
 
 Use a dot in `rc.N`, so that `rc.10` follows `rc.9` (versions are
 compared by parts).
@@ -43,55 +57,87 @@ Tags are never moved once they are public. To fix a problem:
    the CI workflow on `master` and rebuild the release files of the
    existing tag with it (the workflow can be run by hand for a tag).
 
- - Problem in the sources: a new release candidate, or a new patch
-   version.
+ - Problem in the sources: a new release candidate, or a new release.
 
 The only exception is a tag pushed moments ago to the wrong commit,
 before any release file exists: delete it and tag again.
+
+# Changelog
+
+`CHANGELOG.md` has one section per release, newest first, each with
+the changes since the previous release (`NEW:`, `IMPROVED:`,
+`CHANGED:`, `DEPRECATED:`, `FIXED:`). Release candidates have no
+section of their own.
+
+The first section is `## [Unreleased]`. Add a line to it when
+committing a change that users would notice, so that a release needs
+almost no writing. The section of a minor version starts with a short
+summary of the highlights of the patch releases since the previous
+minor version.
 
 # Release channels
 
 `ciao-boot.sh` installs one of these channels:
 
- - `stable`: the newest final release.
- - `beta`: the newest release candidate (or the newest final release,
-   if more recent).
+ - `stable`: the newest release.
+ - `beta`: the newest release candidate (or the newest release, if
+   more recent).
  - `latest`: `master`.
 
 The channels point to tags, and they are moved by an ordinary commit
-once the release files exist (`beta` with a release candidate,
-`stable` with a final release). The installer that users download
-is the one on the public `master`, so the channel pointers inside an
+once the release files exist. The installer that users download is
+the one on the public `master`, so the channel pointers inside an
 already tagged tree do not matter.
 
-# Release plan
+# Release steps
 
- - Identify the new features and important changes for the new release
-   (the changelog). This usually means going through the Git log and
-   grouping all the changes in a way similar to what appears in
-   `CHANGELOG.md` for previous versions.
+The steps below are done in the source repository. Publishing them is
+done with the `ciao publish` command (described in the builder
+manual): first to the private staging repositories, then to the
+public ones. Before the release, the website is tried at
+`staging.ciao-lang.org` (with `ciao deploy`); at the release,
+`ciao-lang.org` gets the site files of the release.
 
- - Set the version number of the release (see above) and add the
-   changelog to `CHANGELOG.md`. Commit and push the changes.
+ - Prepare the release commit:
+    - choose the version number (see above);
+    - in `CHANGELOG.md`, rename `## [Unreleased]` to
+      `## [X.Y.Z] - YYYY-MM-DD` and add a new empty `## [Unreleased]`
+      above it;
+    - set `version/1` to `X.Y.Z` in `core/Manifest/Manifest.pl` and in
+      the bundles with the same version as `core`.
 
- - Publish the sources to the staging repositories and tag the first
-   release candidate (omit `COMMIT_ID` to use `HEAD`):
+   Commit and push it. Continue with `ciao publish` to put it in the
+   staging repositories, and deploy the website to staging
+   (`DEST=staging ciao deploy --all`, from a full build of that
+   commit, including `ciaowasm`). Testers use both.
+
+ - Optionally, tag a release candidate on that commit (omit
+   `COMMIT_ID` to use `HEAD`):
    ```sh
    git tag -a vX.Y.Z-rc.1 COMMIT_ID -m 'Version X.Y.Z-rc.1'
    git push origin vX.Y.Z-rc.1
    ```
-   then publish the tag (see `ciao publish`); this builds its release
-   files. Move the `beta` channel to it.
+   Continue with `ciao publish` to publish the commit and the tag in
+   the public repositories (the public tag builds its release files).
+   Wait until the CI run of the tag has finished correctly and the
+   release has all its files (binaries for each platform, docs, and
+   site); then move the `beta` channel to it. A fix needs a new
+   release commit and a new release candidate.
 
- - Iterate through: test existing, new, and improved features; check
-   that installation from source (both local and global installs, in
-   all supported platforms) work; check that distributions work; fix
-   bugs if needed (and tag a new release candidate), or postpone/drop
-   new features.
+ - Tag the release on the same commit:
+   ```sh
+   git tag -a vX.Y.Z COMMIT_ID -m 'Version X.Y.Z'
+   git push origin vX.Y.Z
+   ```
+   Continue with `ciao publish` to publish the tag (and the commit, if
+   not public yet). Wait until the CI run of the tag has finished
+   correctly (it copies the files of the release candidate, or builds
+   them if there is none) and the release has all its files; then
+   move the `stable` (and `beta`) channels to it.
 
- - When the last release candidate is in a satisfactory state, tag its
-   commit as the final release `vX.Y.Z` and publish the tag. Move the
-   `stable` (and `beta`) channels to it.
+ - Update the website at `ciao-lang.org` with the site files of the
+   release: `builder/etc/update-site.sh` (after setting its `VERS` and
+   `RTAG`), run at `ciao-lang.org`. (`DEST=prod ciao deploy` is only
+   for partial updates between releases.)
 
- - Make sure that distributions are up-to-date, update the website,
-   brochure, and announce the release to `ciao-users` mailing list.
+ - Announce the release.

@@ -14,10 +14,9 @@ Ciao follows [Semantic Versioning](https://semver.org), as
 
  - `Patch` (e.g., `1.26.1`): fixes only; no recompilation needed.
 
-The version of the system is in `core/Manifest/GlobalVersion`
-(`Major.Minor`), `core/Manifest/GlobalPatch` (`Patch`), and the
-`version/1` of each bundle `Manifest.pl` that has the same version as
-`core`.
+The version of the system is the `version/1` fact of
+`core/Manifest/Manifest.pl`, repeated in each bundle `Manifest.pl`
+that has the same version as `core`.
 
 # Release tags
 

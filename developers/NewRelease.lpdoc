@@ -18,16 +18,29 @@ numbers say whether users must change or recompile their programs:
    compatible additions (e.g., new library predicates or tool
    options).
 
-The number of a release is chosen when it is prepared, from what
-changed since the previous release: anything that needs recompiling
-makes it a minor version (even before its planned date), anything
-incompatible a major one.
+After each release, the version in the sources becomes the next one:
+the next patch version by default, or the next minor version when one
+is planned. It is raised when the changes need it: anything that needs
+recompiling makes it a minor version (even before its planned date),
+anything incompatible a major one.
 
 The version of the system is the `version/1` fact of
 `core/Manifest/Manifest.pl`, repeated in each bundle `Manifest.pl`
-that has the same version as `core`. Between releases it keeps the
-number of the last release (builds from `master` carry the commit in
-their version string).
+that has the same version as `core`. Between releases it is the
+number of the next release (builds from `master` carry the commit in
+their version string, so they cannot be mistaken for the release).
+
+Versions in the sources (`version/1` in `Manifest.pl`, for `core` and
+for every bundle) are plain numbers (e.g., `1.26.0`, or `1.0` for a
+bundle without releases of its own): pre-release suffixes such as
+`-rc.N` exist only in release tags (see below).
+
+Bundles with their own version and `CHANGELOG.md` (e.g., `ciaopp`,
+`lpdoc`) are released only together with a Ciao release, when their
+changelog has changes since their last release. Their versions follow
+the same rules (the next version after each of their releases, raised
+when the changes need it), and the sections of their changelogs get
+the date of the Ciao release.
 
 # Release tags
 
@@ -65,15 +78,16 @@ before any release file exists: delete it and tag again.
 # Changelog
 
 `CHANGELOG.md` has one section per release, newest first, each with
-the changes since the previous release (`NEW:`, `IMPROVED:`,
+the changes since the previous release (`ADDED:`, `IMPROVED:`,
 `CHANGED:`, `DEPRECATED:`, `FIXED:`). Release candidates have no
 section of their own.
 
-The first section is `## [Unreleased]`. Add a line to it when
-committing a change that users would notice, so that a release needs
-almost no writing. The section of a minor version starts with a short
-summary of the highlights of the patch releases since the previous
-minor version.
+The first section is `## [X.Y.Z] - Unreleased`, for the next version
+(see above; it is renamed when that version is raised). Add a line to
+it when committing a change that users would notice, so that a
+release needs almost no writing. The section of a minor version
+starts with a short summary of the highlights of the patch releases
+since the previous minor version.
 
 # Release channels
 
@@ -99,12 +113,15 @@ public ones. Before the release, the website is tried at
 `ciao-lang.org` gets the site files of the release.
 
  - Prepare the release commit:
-    - choose the version number (see above);
-    - in `CHANGELOG.md`, rename `## [Unreleased]` to
-      `## [X.Y.Z] - YYYY-MM-DD` and add a new empty `## [Unreleased]`
-      above it;
-    - set `version/1` to `X.Y.Z` in `core/Manifest/Manifest.pl` and in
-      the bundles with the same version as `core`.
+    - check the version number `X.Y.Z` (raise it if the changes need
+      it, see above, in `version/1` of `core/Manifest/Manifest.pl` and
+      of the bundles with the same version as `core`, and in the first
+      section of `CHANGELOG.md`);
+    - in `CHANGELOG.md`, replace `Unreleased` by the date:
+      `## [X.Y.Z] - YYYY-MM-DD`;
+    - the same for each bundle with its own version and changes since
+      its last release (its `Manifest.pl` and `CHANGELOG.md`), with the
+      same date.
 
    Commit and push it. Continue with `ciao publish` to put it in the
    staging repositories, and deploy the website to staging
@@ -134,6 +151,11 @@ public ones. Before the release, the website is tried at
    correctly (it copies the files of the release candidate, or builds
    them if there is none) and the release has all its files; then
    move the `stable` (and `beta`) channels to it.
+
+ - Move to the next version, in a new commit: `version/1` (in `core`,
+   in the bundles with the same version, and in the bundles just
+   released), and a new first section `## [X.Y.Z] - Unreleased` (for
+   the next version) in each of their `CHANGELOG.md`.
 
  - Update the website at `ciao-lang.org` with the site files of the
    release: `builder/etc/update-site.sh` (after setting its `VERS` and

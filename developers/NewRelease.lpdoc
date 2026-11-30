@@ -108,9 +108,10 @@ already tagged tree do not matter.
 The steps below are done in the source repository. Publishing them is
 done with the `ciao publish` command (described in the builder
 manual): first to the private staging repositories, then to the
-public ones. Before the release, the website is tried at
-`staging.ciao-lang.org` (with `ciao deploy`); at the release,
-`ciao-lang.org` gets the site files of the release.
+public ones. Both websites are deployed from snapshots of the staging
+repositories: `staging.ciao-lang.org` to try one, then `ciao-lang.org`
+with the same site (the release tools, in `builder/etc/release`;
+`release-status.py release` prints the commands of each step).
 
  - Prepare the release commit:
     - check the version number `X.Y.Z` (raise it if the changes need
@@ -124,9 +125,8 @@ public ones. Before the release, the website is tried at
       same date.
 
    Commit and push it. Continue with `ciao publish` to put it in the
-   staging repositories, and deploy the website to staging
-   (`DEST=staging ciao deploy --all`, from a full build of that
-   commit, including `ciaowasm`). Testers use both.
+   staging repositories, take a snapshot of them, and deploy the
+   website of that snapshot to staging. Testers use both.
 
  - Optionally, tag a release candidate on that commit (omit
    `COMMIT_ID` to use `HEAD`):
@@ -157,9 +157,8 @@ public ones. Before the release, the website is tried at
    released), and a new first section `## [X.Y.Z] - Unreleased` (for
    the next version) in each of their `CHANGELOG.md`.
 
- - Update the website at `ciao-lang.org` with the site files of the
-   release: `builder/etc/update-site.sh` (after setting its `VERS` and
-   `RTAG`), run at `ciao-lang.org`. (`DEST=prod ciao deploy` is only
-   for partial updates between releases.)
+ - Update the website at `ciao-lang.org` with the snapshot that the
+   release tag is on: deploy it to staging, check it there, then deploy
+   the same site to `ciao-lang.org`.
 
  - Announce the release.

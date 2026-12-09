@@ -246,7 +246,6 @@ docstr_compatprolog :=
       'iso_strict/iso_strict_doc',
       'iso_char',
       'iso_misc',
-      'iso_incomplete',
       % (most of them obsolete)
       'dec10_io',
       'old_database',

@@ -15,20 +15,14 @@ even the full ISO-standard) as a starting point. Using these features,
 the Ciao distribution includes libraries which significantly extend
 the language both syntactically and semantically.
 
-In order to aid programmers who wish to write standard-compliant
-programs, library predicates that correspond to those in the
-ISO-Prolog standard are marked specially in the manuals, and
-differences between the Ciao and the prescribed ISO-Prolog behaviours,
-if any, are commented appropriately. There is also functionality (see
-@ref{Classic Prolog}) which makes the ISO-Prolog standard predicates
-and other classical Prolog predicates available by default in the
-modules that use traditional @decl{module/2} declarations or that load
-the @lib{classic} package explicitly.  This mode is thus active
-transparently for traditional Prolog programs.  In addition, the
-@ref{ISO-Prolog package}, @lib{iso}, restricts a module to ISO-Prolog
-and the Ciao functionality that does not conflict with it, and
-@lib{iso_strict} is meant for the strict mode of the standard (work in
-progress).
+Library predicates that correspond to those in the ISO-Prolog standard
+are marked specially in the manuals.  Traditional Prolog programs
+(user files and modules declared with @decl{module/2}) run in the
+default dialect (see @ref{Classic Prolog}), which includes the
+ISO-Prolog predicates.  The levels of ISO-Prolog that Ciao offers, the
+features that the standard leaves to each implementation, and the
+known differences from the standard are described in the
+@ref{ISO-Prolog package}.
 
 The intention of the Ciao developers is to maintain and continuously
 improve the compliance of Ciao with the published parts of the ISO

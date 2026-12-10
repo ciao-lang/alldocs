@@ -24,9 +24,11 @@ if any, are commented appropriately. There is also functionality (see
 and other classical Prolog predicates available by default in the
 modules that use traditional @decl{module/2} declarations or that load
 the @lib{classic} package explicitly.  This mode is thus active
-transparently for traditional Prolog programs.  In addtion, the
-@ref{Stricter ISO-Prolog package}, @lib{iso_strict}, supports purer
-ISO compliance.
+transparently for traditional Prolog programs.  In addition, the
+@ref{ISO-Prolog package}, @lib{iso}, restricts a module to ISO-Prolog
+and the Ciao functionality that does not conflict with it, and
+@lib{iso_strict} is meant for the strict mode of the standard (work in
+progress).
 
 The intention of the Ciao developers is to maintain and continuously
 improve the compliance of Ciao with the published parts of the ISO

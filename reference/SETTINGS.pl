@@ -245,7 +245,6 @@ docstr_compatprolog :=
       'classic/classic_doc'-['classic/classic_predicates'],
       'iso/iso_doc',
       'iso_strict/iso_strict_doc',
-      'iso_char',
       'iso_misc',
       % (most of them obsolete)
       'dec10_io',

@@ -757,7 +757,7 @@ using the declarations:
 @end{verbatim}
 
 Assume you have a graphics library predicate
-@tt{menu\_create/5} which creates a graphic menu. The call must
+@tt{menu_create/5} which creates a graphic menu. The call must
 specify, among other things, the name of the menu, the menu items, and
 the menu handler, i.e., a predicate which 
 should be called upon the selection of a menu item.
@@ -766,15 +766,15 @@ The predicate is used as:
 top :- ..., menu_create(Menu,0,Items,Callback,[]), ...
 @end{verbatim}
 but the program is coded so that there are only two menu handlers:
-@tt{app\_menu/2} and @tt{edit\_menu/2}. The first one handles menu
-items of the type @tt{app\_item} and the second one items of the
-type @tt{edit\_item}. This should be declared with:
+@tt{app_menu/2} and @tt{edit_menu/2}. The first one handles menu
+items of the type @tt{app_item} and the second one items of the
+type @tt{edit_item}. This should be declared with:
 @begin{verbatim}
 :- entry app_menu(gnd,app_item).
 :- entry edit_menu(gnd,edit_item).
 @end{verbatim}
 
-Let a program have a dynamic predicate @tt{dyn\_calls/1} to which the
+Let a program have a dynamic predicate @tt{dyn_calls/1} to which the
 program asserts clauses, such that these clauses do only have in their
 bodies calls to predicates @tt{p/2} and @tt{q/3}. This should be
 declared with:
@@ -783,7 +783,7 @@ declared with:
 :- entry q/3.
 @end{verbatim}
 Moreover, if the programmer knows that every call to
-@tt{dyn\_calls/1} which can appear in the program is such that upon
+@tt{dyn_calls/1} which can appear in the program is such that upon
 its execution the calls to @tt{p/2} and @tt{q/3} have all of their
 arguments constrained to definite values, then the two entry
 declarations at the beginning of the examples may be used.

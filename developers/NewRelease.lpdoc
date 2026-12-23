@@ -27,8 +27,11 @@ anything incompatible a major one.
 The version of the system is the `version/1` fact of
 `core/Manifest/Manifest.pl`, repeated in each bundle `Manifest.pl`
 that has the same version as `core`. Between releases it is the
-number of the next release (builds from `master` carry the commit in
-their version string, so they cannot be mistaken for the release).
+number of the next release, or a lower bound of it: it is only raised.
+Builds from `master` carry the commit in their version string, so they
+cannot be mistaken for the release: `X.Y.Z-dev.N.gHASH`, `N` the
+commits since the last release tag (e.g., `1.27.0-dev.284.g1f5eea4391`,
+a SemVer pre-release, which sorts below `1.27.0`).
 
 Versions in the sources (`version/1` in `Manifest.pl`, for `core` and
 for every bundle) are plain numbers (e.g., `1.26.0`, or `1.0` for a

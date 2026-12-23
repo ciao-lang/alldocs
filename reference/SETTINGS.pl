@@ -154,6 +154,8 @@ docstr_extendlang :=
       % Records and functional notation
       'argnames/argnames_doc',
       'fsyntax/fsyntax_doc',
+      % Pattern-matching rules
+      'pmrule/pmrule_doc',
       % DCGs % TODO: add implicits/fluids
       'dcg/dcg_doc'-['dcg/dcg_phrase_doc'],
       % Mutables and implicits (globals)

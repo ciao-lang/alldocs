@@ -1,7 +1,7 @@
 :- bundle(alldocs).
 % General Ciao documentation
 % (manuals and tutorials covering main bundles)
-version('1.26.1'). % (same as 'core')
+version('1.27.0'). % (same as 'core')
 depends([
   core,
   lpdoc,
